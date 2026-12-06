@@ -7,8 +7,8 @@ The upstream README is preserved as `UPSTREAM_README.md`; links to repository
 assets in it refer to the original paths.
 
 At the cited commit, the upstream repository contains no license file or
-license grant. Attribution alone does not grant permission to reuse or
-redistribute the material. The project owner reports that the original author
-has permitted modification and publication of the code for this project.
-The upstream sample images and pretrained weights are not included here; their
-separate distribution permissions have not been verified.
+license grant. The project owner reports having obtained permission to modify
+and publish this code; the scope of that permission has not been independently
+verified here. No license is implied by this statement. The upstream sample
+images and pretrained weights are not included here; their separate
+distribution permissions have not been verified.
