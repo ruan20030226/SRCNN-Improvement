@@ -1,33 +1,57 @@
-# SRCNN-Improvement
-Improved SRCNN for image super-resolution using multi-scale feature extraction, attention, and Sobel-based edge-aware reconstruction.
+# SRCNN 이미지 초해상도 개선
 
-## 프로젝트 소개
+작은 이미지를 3배 확대할 때 흐려지는 윤곽선과 세부 표현을 개선하기 위해 SRCNN을 수정하고 결과를 비교한 기말 프로젝트입니다. 직접 학습한 개선 모델과 원본 SRCNN, 외부 사전 학습 모델인 SwinIR을 함께 시험할 수 있습니다.
 
-SRCNN을 바탕으로 이미지의 밝기(Y) 채널을 3배 확대해 복원하는 기말 프로젝트입니다. 다중 스케일 합성곱, 채널 어텐션, 잔차 학습, Sobel 기반 보정과 에지 손실의 효과를 실험합니다.
+## 어떻게 개선했나
 
-## 현재 진행 상황
+원본 SRCNN은 확대된 이미지의 밝기 정보를 세 개의 합성곱 계층으로 처리합니다. 이번 프로젝트에서는 다음 방법을 적용하고 단계별로 실험했습니다.
 
-Colab에서 원본과 개선 모델을 학습하고 PSNR·SSIM과 복원 이미지를 비교했습니다. 같은 조건으로 30회 학습한 비교에서는 E 모델이 원본 구조보다 높았습니다. 이후 잔차 블록을 늘리고 데이터 증강을 적용한 모델은 Set5 평균에서 사전 학습 원본을 소폭 넘었습니다. 원본 사전 학습의 조건은 다르며, Set5를 반복 확인하고 한 시드로 진행한 탐색 결과입니다. 학습 조건과 모델별 결과는 [실험 기록](EXPERIMENT_NOTES_KO.md), 구조는 [모델 설명](MODEL_DESIGN_KO.md)에 정리했습니다.
+- **다중 스케일:** 3×3과 5×5 필터로 서로 다른 범위의 특징을 살펴봅니다.
+- **채널 어텐션:** 추출된 특징 중 복원에 필요한 특징에 더 비중을 둡니다.
+- **잔차 학습:** 확대 이미지 전체를 다시 만드는 대신 필요한 보정값을 학습합니다.
+- **Sobel 에지 보정과 에지 손실:** 윤곽선의 강도로 보정량을 조절하고, 학습할 때 정답과 윤곽선 차이도 고려합니다.
+- **데이터 증강과 8방향 앙상블:** 학습 이미지를 회전·뒤집어 사용하고, 추론 시 여러 방향의 결과를 평균하는 방법을 비교했습니다.
 
-## 이미지 복원 시연
+모델마다 적용한 방법과 학습 조건이 다릅니다. 구조를 바꾼 효과와 학습량의 효과를 모든 실험에서 따로 구분할 수는 없습니다. 자세한 내용은 [모델 구조](MODEL_DESIGN_KO.md)와 [실험 기록](EXPERIMENT_NOTES_KO.md)을 참고하세요.
 
-[`SRCNN_이미지_복원_시연.ipynb`](SRCNN_이미지_복원_시연.ipynb)을 Google Colab에서 열고 셀을 위에서부터 실행합니다. 모델 준비가 끝나면 이미지를 선택하거나 예제를 사용해 아래 방법을 시험할 수 있습니다.
+## 주요 결과
 
-- 일반 Bicubic 3배 확대
-- 원본 SRCNN
-- 직접 학습한 SRCNN 개선 모델
-- 사전 학습된 SwinIR-M
+동일한 Set5 3배 저해상도 입력을 사용하고 밝기(Y) 채널 전체 영역에서 이미지별 결과를 구한 뒤 평균했습니다.
 
-복원 결과는 일반 확대한 이미지와 나란히 표시합니다. 선택한 모델에 8방향 회전·뒤집기 앙상블을 적용할 수 있으며 복원 시간이 더 걸립니다. 긴 쪽이 512픽셀 이하인 입력을 사용하세요. 정답 이미지가 없는 사진에는 PSNR·SSIM을 표시하지 않습니다.
+| 방법 | 평균 PSNR (dB) | 평균 SSIM |
+| --- | ---: | ---: |
+| 사전 학습 원본 SRCNN | 32.6668 | 0.9188 |
+| 직접 학습한 개선 모델 | 32.7244 | 0.9194 |
+| 개선 모델 + 8방향 앙상블 | 32.8240 | 0.9207 |
+| 외부 사전 학습 SwinIR-M + 앙상블 | 34.9282 | 0.9403 |
 
-처음 실행할 때 원본 SRCNN 및 SwinIR 공식 가중치를 내려받습니다. 우리 모델 가중치는 `weights/augmentation_inference.pth`에서 불러오며 자동 다운로드가 되지 않으면 파일을 직접 선택할 수 있습니다. 런타임이 새로 시작되면 준비 셀을 다시 실행해야 합니다. SwinIR은 외부 사전 학습 모델이며 직접 학습한 SRCNN 개선 모델과 구분해 표시합니다.
+개선 모델은 이 조건에서 원본보다 평균 PSNR이 약 0.06 dB 높았고, 앙상블을 사용하면 개선 모델 단독보다 약 0.10 dB 높았습니다. 원본의 사전 학습 조건은 다르며, Set5는 개발 중 반복 확인한 데이터이므로 독립적인 최종 검증 결과는 아닙니다. SwinIR-M은 가져온 외부 사전 학습 모델로, 직접 개선한 SRCNN의 성과와 구분해야 합니다.
+
+학습 후 새로 만든 도형·선·글자 합성 이미지 5장에서도 확인했습니다. 원본과 개선 모델의 평균 PSNR은 각각 25.9563 dB, 26.2820 dB였습니다. 이 결과는 합성 이미지에 한정되며 자연 사진의 성능을 대표하지 않습니다. 자세한 조건은 [보고서 초안](REPORT_DRAFT_KO.md)에 정리했습니다.
+
+![합성 이미지 복원 비교](results/synthetic_comparison.png)
+
+## Colab에서 시연하기
+
+[Colab에서 이미지 복원 시연 열기](https://colab.research.google.com/github/ruan20030226/SRCNN-Improvement/blob/main/SRCNN_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EB%B3%B5%EC%9B%90_%EC%8B%9C%EC%97%B0.ipynb)
+
+1. 노트북을 열고 **모두 실행**을 누릅니다. 처음에는 모델 코드와 가중치를 내려받습니다.
+2. 준비가 끝나면 이미지를 선택하거나 **예제 이미지 사용**을 누릅니다. 입력 이미지의 긴 쪽은 512픽셀 이하여야 합니다.
+3. 복원 방식을 선택하고 **복원하기**를 누릅니다. 일반 확대 결과와 선택한 방법의 결과가 나란히 표시됩니다.
+4. **결과 다운로드**를 누르면 복원 이미지를 저장할 수 있습니다.
+
+일반 Bicubic 확대, 원본 SRCNN, 직접 학습한 개선 모델, 사전 학습 SwinIR-M을 선택할 수 있습니다. 8방향 앙상블은 복원 시간이 더 걸립니다. GPU가 없어도 CPU로 실행할 수 있지만, 이미지와 모델에 따라 시간이 오래 걸릴 수 있습니다. 정답 이미지가 없는 사진에는 PSNR·SSIM을 표시하지 않습니다. 런타임이 새로 시작되면 준비 셀을 다시 실행해야 합니다.
 
 ## 주요 파일
 
-- `improved_srcnn.py`, `deeper_srcnn.py`: 다중 스케일, Attention, 잔차 블록 및 Sobel 보정 모델.
-- `sr_demo.py`, `colab_ui.py`: 복원과 시연 화면 코드.
-- `weights/augmentation_inference.pth`: 데이터 증강을 사용해 직접 학습한 모델의 추론용 가중치.
-- `results/synthetic_check.csv`: 새로 만든 합성 이미지 5장의 비교 결과. 자연 사진 결과를 대표하지 않습니다.
-- `demo_own_model.py`: 초기 C 모델 시연 코드. 최종 증강 모델은 위 Colab 노트북에서 실행합니다.
+- [SRCNN_이미지_복원_시연.ipynb](SRCNN_이미지_복원_시연.ipynb): 이미지 복원 시연 노트북
+- [improved_srcnn.py](improved_srcnn.py), [deeper_srcnn.py](deeper_srcnn.py): 개선 모델과 실험 구조
+- [sr_demo.py](sr_demo.py), [colab_ui.py](colab_ui.py): 복원 처리와 시연 화면
+- [weights/augmentation_inference.pth](weights/augmentation_inference.pth): 직접 학습한 개선 모델 가중치
+- [REPORT_DRAFT_KO.md](REPORT_DRAFT_KO.md), [EXPERIMENT_NOTES_KO.md](EXPERIMENT_NOTES_KO.md): 보고서 초안과 실험 기록
+- [results/synthetic_check.csv](results/synthetic_check.csv): 합성 이미지별 평가 결과
 
-원본 구현과 사용 방법은 [yjn870/SRCNN-pytorch](https://github.com/yjn870/SRCNN-pytorch), 원본 코드를 보관한 상태와 출처는 [UPSTREAM_SOURCE.md](UPSTREAM_SOURCE.md)를 참고하세요. SwinIR은 [공식 저장소](https://github.com/JingyunLiang/SwinIR)의 코드와 가중치를 사용합니다.
+## 참고 자료
+
+- SRCNN 참고 구현: [yjn870/SRCNN-pytorch](https://github.com/yjn870/SRCNN-pytorch). 원본 출처와 저장 상태는 [UPSTREAM_SOURCE.md](UPSTREAM_SOURCE.md)에 기록했습니다.
+- SwinIR 코드와 사전 학습 모델: [JingyunLiang/SwinIR](https://github.com/JingyunLiang/SwinIR). 시연에서 사용하는 SwinIR-M은 외부 공식 가중치입니다.
