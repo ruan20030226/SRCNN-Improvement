@@ -11,7 +11,7 @@ import sr_demo
 def show_demo(models, device):
     from google.colab import files, output
     output.enable_custom_widget_manager()
-    upload = widgets.FileUpload(accept='image/*', multiple=False, description='이미지 선택')
+    upload = widgets.Button(description='이미지 선택', icon='upload')
     example = widgets.Button(description='예제 이미지 사용', icon='image')
     method = widgets.Dropdown(options=[('우리 SRCNN 개선 모델', 'ours'),
                                        ('원본 SRCNN', 'original'),
@@ -23,20 +23,40 @@ def show_demo(models, device):
     download = widgets.Button(description='결과 다운로드', icon='download', disabled=True)
     status = widgets.HTML(value='<b>이미지를 선택하거나 예제 이미지를 사용하세요.</b>')
     view = widgets.Output()
+    upload_view = widgets.Output()
     state = {'image': None, 'result': None}
 
-    def changed(change):
-        value = change['new']
-        if not value:
-            return
-        item = next(iter(value.values())) if isinstance(value, dict) else value[0]
+    def choose_image(_):
+        # Colab's native uploader avoids FileUpload widget byte-sync failures.
+        upload.disabled = True
+        run.disabled = True
+        state.update(image=None, result=None)
+        download.disabled = True
+        status.value = '아래 파일 선택 창에서 이미지 한 개를 선택하세요.'
         try:
-            image = Image.open(io.BytesIO(bytes(item['content']))).convert('RGB')
+            with upload_view:
+                upload_view.clear_output(wait=True)
+                uploaded = files.upload()
+            if not uploaded:
+                status.value = '선택을 취소했습니다. 이미지를 다시 선택하세요.'
+                return
+            if len(uploaded) != 1:
+                status.value = '이미지는 한 번에 한 개만 선택하세요.'
+                return
+            content = next(iter(uploaded.values()))
+            image = Image.open(io.BytesIO(content)).convert('RGB')
+            if max(image.size) > 512:
+                status.value = '입력 이미지의 긴 쪽을 512픽셀 이하로 준비해 주세요.'
+                return
             state.update(image=image, result=None)
-            download.disabled = True
             status.value = f'<b>이미지 준비 완료: {image.width} × {image.height}</b>'
-        except Exception:
-            status.value = '이미지를 읽지 못했어요. 다른 파일을 선택해 주세요.'
+        except Exception as exc:
+            status.value = '이미지를 읽지 못했습니다. JPG 또는 PNG 파일로 다시 선택하세요.'
+            with upload_view:
+                print('업로드 오류:', str(exc))
+        finally:
+            upload.disabled = False
+            run.disabled = False
 
     def use_example(_):
         image = Image.new('RGB', (64, 64), (245, 243, 237))
@@ -88,9 +108,9 @@ def show_demo(models, device):
         if state['result'] is not None:
             files.download('/content/복원_결과.png')
 
-    upload.observe(changed, names='value')
+    upload.on_click(choose_image)
     example.on_click(use_example)
     run.on_click(restore)
     download.on_click(download_result)
-    display(widgets.VBox([widgets.HTML('<h3>이미지 3배 복원 비교</h3>'), upload,
+    display(widgets.VBox([widgets.HTML('<h3>이미지 3배 복원 비교</h3>'), upload, upload_view,
                           example, status, method, ensemble, widgets.HBox([run, download]), view]))
