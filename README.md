@@ -89,7 +89,7 @@
 | [모델 가중치](weights/augmentation_inference.pth) | 직접 학습한 개선 모델의 학습 결과 |
 | [baseline/](baseline/) | 참고한 원본 SRCNN의 모델·학습·평가 코드 |
 | [experiments/](experiments/) | 추가 학습, 블록 확장, 초기 시연과 보정 모델 실험 |
-| [모델 구조](docs/MODEL_DESIGN_KO.md), [실험 기록](docs/EXPERIMENT_NOTES_KO.md), [보고서 초안](docs/REPORT_DRAFT_KO.md) | 구조 설명, 실험 조건과 결과, 보고서 |
+| [모델 구조](docs/MODEL_DESIGN_KO.md), [실험 기록](docs/EXPERIMENT_NOTES_KO.md) | 구조 설명과 단계별 실험 조건·결과 |
 
 원본 학습 코드는 저장소 폴더에서 `python baseline/train.py --help`로 사용 방법을 확인할 수 있습니다. 중간 실험 코드는 `python -m experiments.continue_training --help`처럼 실행합니다. 학습에는 별도의 데이터와 PyTorch 등 실행 환경이 필요하며, 세부 조건은 실험 기록을 참고하세요.
 
