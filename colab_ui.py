@@ -37,6 +37,7 @@ def show_demo(models, device):
             with upload_view:
                 upload_view.clear_output(wait=True)
                 uploaded = files.upload()
+                upload_view.clear_output()
             if not uploaded:
                 status.value = '선택을 취소했습니다. 이미지를 다시 선택하세요.'
                 return
