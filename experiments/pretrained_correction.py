@@ -2,7 +2,7 @@
 import torch
 from torch import nn
 
-from models import SRCNN
+from baseline.models import SRCNN
 
 
 class AttentionCorrection(nn.Module):

@@ -4,7 +4,7 @@
 
 가로와 세로를 각각 **3배**로 확대합니다. 예를 들어 64×64 이미지를 넣으면 192×192 결과가 나옵니다.
 
-**[Colab에서 실행하기](https://colab.research.google.com/github/ruan20030226/SRCNN-Improvement/blob/main/SRCNN_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EB%B3%B5%EC%9B%90_%EC%8B%9C%EC%97%B0.ipynb)** · [모델 구조](MODEL_DESIGN_KO.md) · [실험 기록](EXPERIMENT_NOTES_KO.md)
+**[Colab에서 실행하기](https://colab.research.google.com/github/ruan20030226/SRCNN-Improvement/blob/main/SRCNN_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EB%B3%B5%EC%9B%90_%EC%8B%9C%EC%97%B0.ipynb)** · [모델 구조](docs/MODEL_DESIGN_KO.md) · [실험 기록](docs/EXPERIMENT_NOTES_KO.md)
 
 ## 무엇을 바꿨나요?
 
@@ -52,7 +52,7 @@
 
 개선 모델에 앙상블을 적용한 결과는 원본보다 평균 PSNR이 **약 0.16 dB** 높았습니다. SwinIR-M은 이번 비교에서 더 높은 점수를 보였으며, 외부 공식 모델을 활용한 결과로 구분했습니다.
 
-두 표 모두 밝기 정보의 전체 영역에서 계산한 이미지별 점수의 평균입니다. 평가 이미지 5장은 개발 중 반복 확인한 자료이고 사전 학습 모델들의 학습 조건도 다릅니다. 상세한 평가 조건과 단계별 결과는 [실험 기록](EXPERIMENT_NOTES_KO.md)에 정리했습니다.
+두 표 모두 밝기 정보의 전체 영역에서 계산한 이미지별 점수의 평균입니다. 평가 이미지 5장은 개발 중 반복 확인한 자료이고 사전 학습 모델들의 학습 조건도 다릅니다. 상세한 평가 조건과 단계별 결과는 [실험 기록](docs/EXPERIMENT_NOTES_KO.md)에 정리했습니다.
 
 ### 이미지로 비교하기
 
@@ -79,15 +79,21 @@
 
 ## 코드와 문서
 
+원본 코드, 중간 실험, 설명 문서를 폴더별로 정리했습니다. 이미지 복원은 위의 Colab 노트북에서 실행할 수 있습니다.
+
 | 파일 | 내용 |
 | --- | --- |
 | [시연 노트북](SRCNN_이미지_복원_시연.ipynb) | Colab에서 실행하는 이미지 복원 프로그램 |
-| [improved_srcnn.py](improved_srcnn.py), [deeper_srcnn.py](deeper_srcnn.py) | 직접 수정한 모델 구조 |
+| [improved_srcnn.py](improved_srcnn.py), [deeper_srcnn.py](experiments/deeper_srcnn.py) | 직접 수정한 모델 구조 |
 | [sr_demo.py](sr_demo.py), [colab_ui.py](colab_ui.py) | 이미지 복원 처리와 시연 화면 |
 | [모델 가중치](weights/augmentation_inference.pth) | 직접 학습한 개선 모델의 학습 결과 |
-| [모델 구조](MODEL_DESIGN_KO.md), [실험 기록](EXPERIMENT_NOTES_KO.md), [보고서 초안](REPORT_DRAFT_KO.md) | 구조 설명, 실험 조건과 결과, 보고서 |
+| [baseline/](baseline/) | 참고한 원본 SRCNN의 모델·학습·평가 코드 |
+| [experiments/](experiments/) | 추가 학습, 블록 확장, 초기 시연과 보정 모델 실험 |
+| [모델 구조](docs/MODEL_DESIGN_KO.md), [실험 기록](docs/EXPERIMENT_NOTES_KO.md), [보고서 초안](docs/REPORT_DRAFT_KO.md) | 구조 설명, 실험 조건과 결과, 보고서 |
+
+원본 학습 코드는 저장소 폴더에서 `python baseline/train.py --help`로 사용 방법을 확인할 수 있습니다. 중간 실험 코드는 `python -m experiments.continue_training --help`처럼 실행합니다. 학습에는 별도의 데이터와 PyTorch 등 실행 환경이 필요하며, 세부 조건은 실험 기록을 참고하세요.
 
 ## 참고 자료
 
-- [SRCNN-pytorch](https://github.com/yjn870/SRCNN-pytorch): 원본 SRCNN의 모델 구조와 학습·평가 코드를 참고했습니다. 사용한 버전과 출처는 [UPSTREAM_SOURCE.md](UPSTREAM_SOURCE.md)에 기록했습니다.
+- [SRCNN-pytorch](https://github.com/yjn870/SRCNN-pytorch): 원본 SRCNN의 모델 구조와 학습·평가 코드를 참고했습니다. 사용한 버전과 출처는 [UPSTREAM_SOURCE.md](docs/UPSTREAM_SOURCE.md)에 기록했습니다.
 - [SwinIR](https://github.com/JingyunLiang/SwinIR): 추가 비교와 시연에 공식 코드와 사전 학습된 SwinIR-M 가중치를 사용했습니다.
